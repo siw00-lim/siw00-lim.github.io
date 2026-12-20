@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuadVGGT</title>
+<meta name="description" content="QuadVGGT speeds up long-sequence VGGT inference without training. Every token keeps its own feature, and the attention computation is shared.">
+<meta property="og:title" content="QuadVGGT: Quotient Attention for long-sequence 3D reconstruction">
+<meta property="og:description" content="Training-free speed-up of long-sequence VGGT. Every token keeps its own feature, only the attention computation is shared.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://siw00-lim.github.io/QuadVGGT/">
+<meta property="og:image" content="https://siw00-lim.github.io/QuadVGGT/static/img/film_poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="static/img/favicon.svg">
+<link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+<header class="top wrap">
+  <h1><canvas id="wordmark" role="img" aria-label="QuadVGGT"></canvas><span class="title">Quotient Attention for Accelerating Dense-Token Inference in Visual Geometry Grounded Transformers</span></h1>
+  <nav class="links" aria-label="Resources">
+    <span class="btn off">Paper <small>soon</small></span><span class="btn off">Code <small>soon</small></span><a class="btn" href="#compare">Interactive 3D</a>
+  </nav>
+</header>
+
+<main>
+<section class="wrap film"><video controls playsinline preload="metadata" poster="static/img/film_poster.jpg" src="static/video/quadvggt_film.mp4"></video></section>
+
+<section class="text" id="abstract">
+  <h2>Abstract</h2>
+  <p>Feed-forward geometric foundation models such as VGGT have significantly advanced multi-view 3D reconstruction by directly predicting camera parameters and dense scene geometry from uncalibrated images. However, their global attention jointly processes all image tokens, causing computational and memory costs to grow rapidly with the number of input views and limiting long-sequence inference. Existing acceleration methods primarily reduce, merge, or compress tokens, potentially altering token-specific interactions within attention. We introduce QuadVGGT, a training-free framework based on Quotient Attention. Our key observation is that representational redundancy and computational redundancy are distinct: tokens that retain distinct representations for dense geometric prediction can nonetheless induce similar attention interactions, allowing their computations to be shared without merging their representations. QuadVGGT uses sparse operator-induced profiles to select original token representatives for independent key–value and query computation sharing while preserving the original dense token stream. To further support long-sequence inference, we combine Quotient Attention with scene-adaptive anchor construction and hierarchical feature offloading. QuadVGGT can be directly applied to pretrained VGGT without additional training or modification of its prediction heads. Extensive experiments across dense 3D reconstruction, depth estimation, and camera pose estimation demonstrate substantial efficiency gains while maintaining comparable geometric accuracy. On 1,000-view reconstruction, QuadVGGT achieves a 14.8× speedup and reduces peak GPU memory from 72.4 to 55.9 GB.</p>
+  <p class="tldr"><b>TL;DR</b> Every token keeps its own feature. Only the <b>attention computation is shared</b>, so a pretrained VGGT runs <b>14.8× faster on 1,000 images</b> with no training.</p>
+</section>
+
+<section class="wrap" id="speed">
+  <h2>The same weights, much sooner</h2>
+  <p class="lead">1,000 photos, three models, one clock. QuadVGGT is done after 50 seconds, FlashVGGT after 74 and VGGT after 738.</p>
+  <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="race" aria-label="Three panels reconstruct the same 1,000 office photos on one clock. QuadVGGT finishes after 50.3 seconds, FlashVGGT after 74.4 and VGGT after 737.9"></video></div>
+  <p class="cap">Measured forward passes on one A100. The points settle as an animation of each final output. FlashVGGT uses its official code and weights with default settings.</p>
+  <div class="dark again"><video class="loop" muted loop playsinline preload="none" data-loop="races" aria-label="The same race on a chess table, an apartment and a kitchen. QuadVGGT is 14.1, 9.3 and 9.2 times faster than VGGT, FlashVGGT 9.7, 7.3 and 7.3 times"></video></div>
+  <p class="cap">Chess has 1,000 photos, the apartment and the kitchen 500 each.</p>
+  <div class="block"><h3>Look closer</h3>
+    <p>Speed is only useful if the scene survives. In the QuadVGGT output the sign stays readable and the chessboard keeps its squares.</p>
+    <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="close" aria-label="Close-ups of a caution sign and a chessboard from VGGT, FlashVGGT and QuadVGGT. VGGT and QuadVGGT are sharp, FlashVGGT is blurred"></video></div>
+    <p class="cap">Same photos, same view, same point filter. 7-Scenes fire and chess, 1,000 photos each.</p></div>
+  <div class="split">
+    <div><h3>The gap widens with length</h3>
+      <p>Global attention compares every patch with every patch of every image, so VGGT slows down quadratically. QuadVGGT grows far more gently.</p>
+      <div class="seg" role="group" aria-label="Chart metric"><button data-metric="time" aria-pressed="true">Inference time</button><button data-metric="mem" aria-pressed="false">Peak GPU memory</button></div></div>
+    <figure class="card"><div id="chart"></div><figcaption>Mean over N-RGBD, 7-Scenes and ScanNet, one A100 80 GB.</figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap" id="how">
+  <h2>How it works</h2>
+  <p class="lead">Three parts, all applied to a pretrained model at inference time.</p>
+
+  <div class="block"><h3>Delta-Walking picks the anchors</h3>
+    <p>Walk through the video and compare each frame with the latest anchor. Once it has drifted farther than Δ*, it becomes the next anchor. Move the threshold and the rule runs again on the real frame descriptors.</p>
+    <div class="walk card">
+      <div class="bar"><div class="seg" role="group" aria-label="Scene"><button data-walk="yosemite" aria-pressed="true">Yosemite</button><button data-walk="bridge" aria-pressed="false">Golden Gate</button></div>
+        <label class="slider">Δ* <input id="delta" type="range" min="0" max="100" step="1" value="50"><output id="deltaOut">0.0020</output></label><button class="plain" id="deltaReset">Use 0.002</button></div>
+      <canvas id="walk" role="img" aria-label="Descriptor distance to the latest anchor for each frame, with the selected anchor frames"></canvas>
+      <div class="anchors" id="anchorRow"></div>
+      <dl class="stats"><div><dt>anchor frames</dt><dd id="sA">5</dd></div><div><dt>frames</dt><dd id="sS">200</dd></div><div><dt>keys and values kept</dt><dd id="sR">3.1%</dd></div></dl>
+    </div>
+    <p class="after">Delta-Walking expects frames in order, such as a video. When the order is unknown, the Delta-cover variant compares each frame with every anchor instead. On 500 shuffled 7-Scenes images it still runs 8.9× faster than VGGT.</p></div>
+
+  <div class="block"><h3>Patches that attend alike share one result</h3>
+    <p>VGGT compares every patch with every patch, 5.6 billion pairs per layer for 96 photos. Follow a single one. The tip of the tallest sail finds the same tip in 94 of the 96 photos, and a patch from another photo looks at those same places. So the attention is computed once, and the other patch copies the result.</p>
+    <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="idea" aria-label="96 photos of the Sydney Opera House stand at their cameras. One patch on the tip of a sail sends light to the same tip in the other photos, and the rays meet in one 3D point. A patch from another photo lands on the same places. Their attention is 91 percent the same, unrelated patches reach 41 percent"></video></div>
+    <p class="cap">Real attention in global layer 13 of 24. The overlap is the median over 96 random pairs.</p>
+    <p class="gap">Every patch looks for its representative in the two nearest anchor images. A patch without a close match computes its own attention, and no feature is averaged or replaced.</p>
+    <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="share" aria-label="Patches fly from their photos to the anchor photos while the attention matrix shrinks from 75,072 by 75,072 to 23,350 queries by 4,365 keys, 1.8 percent of the pairs. Attention runs on what is left and the results fly back to every patch"></video></div>
+    <p class="cap">Real assignment of global layer 13. Violet patches share a result, amber patches compute their own. 16 of the 96 photos are drawn.</p>
+    <p class="gap"><b class="kv">Keys and values</b> are grouped the same way by their response to 16 probe queries, and a log&nbsp;M term gives each representative the weight of its whole group. With fewer <b class="qq">queries</b> and fewer keys, the attention matrix shrinks on both sides.</p></div>
+
+  <div class="block"><h3>Features wait on the CPU</h3>
+    <p>The prediction heads read features from four layers. Each one moves to pinned CPU memory as soon as it is produced and returns in slabs of eight frames when a head needs it.</p>
+    <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="hfo" aria-label="Feature blocks move from GPU to CPU memory and return in slabs of 8 frames. Peak memory falls from 72.4 to 55.9 GB"></video></div></div>
+
+  <details><summary>The overview figure of the paper</summary><img src="static/img/overview.png" alt="Overview of QuadVGGT: DINOv2 tokens, frame attention, Quotient Attention with Delta-Walking anchors, feature offloading and prediction heads" loading="lazy"></details>
+</section>
+
+<section class="wrap" id="depth">
+  <h2>Every image keeps its own depth map</h2>
+  <p class="lead">No token is merged away, so the prediction heads still see all of them.</p>
+  <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="harbour" aria-label="Depth maps wipe over the photos of the Opera House, then every pixel leaves its photo and the harbour forms in 3D"></video></div>
+  <p class="cap">96 drone photos of the Sydney Opera House.</p>
+  <div class="dark tri again"><video class="loop" muted loop playsinline preload="none" data-loop="depth" aria-label="Input video, VGGT depth and QuadVGGT depth side by side for 100 Colosseum images"></video><div class="labels" aria-hidden="true"><span>Input</span><span>VGGT</span><span class="o">QuadVGGT</span></div></div>
+  <p class="cap">100 images of the Colosseum. The two depth predictions differ by 2.2% at the median pixel, after one global scale for the whole sequence.</p>
+</section>
+
+<section class="wrap" id="drives">
+  <h2>Kilometres in one pass</h2>
+  <p class="lead">2,500 images of a 3.7 km KITTI drive take VGGT 732 seconds. QuadVGGT needs 153.</p>
+  <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="kitti" aria-label="A camera follows the car through a reconstructed KITTI street, with the driving video in the corner. Four drives of 2,500 images take VGGT about 731 seconds and QuadVGGT 81 to 153 seconds"></video></div>
+  <p class="cap">The clip shows the first 130 images of drive 05. Over a full route both models drift by about the same amount, see the KITTI tab under Results.</p>
+</section>
+
+<section class="wrap" id="models">
+  <h2>Not only VGGT</h2>
+  <p class="lead">The same attention drops into Depth Anything 3, π³ and VGGT-Ω, again without training.</p>
+  <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="models" aria-label="Depth Anything 3 runs 3.4 times faster, pi cubed 5.0 times and VGGT-Omega 3.2 times on 500 ScanNet images"></video></div>
+  <p class="cap">Times on ScanNet with 500 images. Point clouds from Yosemite with 200 images.</p>
+</section>
+
+<section class="wrap" id="compare">
+  <div class="viewer">
+    <div class="vhead"><h2>Compare the reconstructions</h2><p>Drag the handle to wipe between the two outputs. Drag the scene to orbit it, and scroll to zoom.</p></div>
+    <div class="stage" id="stage"><canvas id="view" tabindex="0" aria-label="3D point cloud, VGGT left of the divider and QuadVGGT right of it. Arrow keys rotate."></canvas>
+      <div id="wipe" role="slider" aria-label="Divider between VGGT and QuadVGGT" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0"><i></i></div>
+      <span class="tag l" id="tagL">VGGT</span><span class="tag r" id="tagR">QuadVGGT</span><div class="vmsg" id="vmsg">Loading the point clouds…</div>
+      <div class="tools"><button id="tCam" aria-pressed="false">Cameras</button><button id="tReset">Reset view</button><button id="tFull">Full screen</button></div></div>
+    <div class="scenes" role="group" aria-label="Scene">
+      <p class="sub">VGGT</p>
+      <button data-scene="colosseum" aria-pressed="true"><img src="static/img/thumb_colosseum.jpg" alt=""><span><b>Colosseum</b>100 images</span><em>5.8 s → 3.0 s</em></button>
+      <button data-scene="dokdo" aria-pressed="false"><img src="static/img/thumb_dokdo.jpg" alt=""><span><b>Dokdo</b>100 images</span><em>5.7 s → 2.6 s</em></button>
+      <button data-scene="yosemite" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>Yosemite</b>200 images</span><em>26.9 s → 6.0 s</em></button>
+      <p class="sub">Other models on Yosemite</p>
+      <button data-scene="da3" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>Depth Anything 3</b>200 images</span><em>9.8 s → 6.7 s</em></button>
+      <button data-scene="pi3" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>π³</b>200 images</span><em>14.8 s → 5.2 s</em></button>
+      <button data-scene="omega" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>VGGT-Ω</b>200 images</span><em>26.7 s → 6.5 s</em></button></div>
+    <p class="vnote">Times are forward passes on one A100. Each cloud shows 260,000 of the predicted points. The two outputs are aligned by one similarity transform, because each forward pass has its own scale. Δ* is 0.002, except 0.004 for Depth Anything 3 and 0.0035 for VGGT-Ω in these clouds.</p>
+  </div>
+</section>
+
+<section class="wrap" id="results">
+  <h2>Results</h2>
+  <div class="seg center" role="tablist"><button role="tab" data-tab="long" aria-selected="true">Long sequences</button><button role="tab" data-tab="kitti" aria-selected="false">KITTI drives</button><button role="tab" data-tab="pose" aria-selected="false">Camera pose</button><button role="tab" data-tab="mono" aria-selected="false">Single-image depth</button><button role="tab" data-tab="parts" aria-selected="false">Components</button><button role="tab" data-tab="delta" aria-selected="false">Threshold Δ*</button><button role="tab" data-tab="other" aria-selected="false">Other models</button></div>
+  <div id="tables"></div>
+</section>
+
+<section class="text" id="thanks">
+  <h2>Acknowledgements</h2>
+  <p>QuadVGGT builds on the released code and weights of <a href="https://github.com/facebookresearch/vggt">VGGT</a>. We also thank the authors of FlashVGGT, Depth Anything 3, π³ and VGGT-Ω for sharing their models. The layout of this page follows the <a href="https://ubc-vision.github.io/solv3r/">Solv3R project page</a>.</p>
+</section>
+</main>
+<script src="static/js/data.js"></script>
+<script src="static/js/points.js"></script>
+<script src="static/js/main.js"></script>
+</body>
+</html>
