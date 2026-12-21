@@ -55,23 +55,23 @@
   <p class="lead">Three parts, all applied to a pretrained model at inference time.</p>
 
   <div class="block"><h3>Delta-Walking picks the anchors</h3>
-    <p>Walk through the video and compare each frame with the latest anchor. Once it has drifted farther than Δ*, it becomes the next anchor. Move the threshold and the rule runs again on the real descriptors of sampled video frames. On 1,000-frame 7-Scenes sequences, Δ* = 0.002 keeps 6.9% of the keys and values.</p>
+    <p>Walk through the video and compare each frame with the latest anchor. Once it has drifted farther than Δ*, it becomes the next anchor. Move the threshold and the rule runs again on the real descriptors of 500 frames from each video. On 1,000-frame 7-Scenes sequences, Δ* = 0.002 keeps 6.9% of the keys and values.</p>
     <div class="walk card">
       <div class="bar"><div class="seg" role="group" aria-label="Scene"><button data-walk="yosemite" aria-pressed="true">Yosemite</button><button data-walk="bridge" aria-pressed="false">Golden Gate</button></div>
         <label class="slider">Δ* <input id="delta" type="range" min="0" max="100" step="1" value="50"><output id="deltaOut">0.0020</output></label><button class="plain" id="deltaReset">Use 0.002</button></div>
       <canvas id="walk" role="img" aria-label="Descriptor distance to the latest anchor for each frame, with the selected anchor frames"></canvas>
       <div class="anchors" id="anchorRow"></div>
-      <dl class="stats"><div><dt>anchor frames</dt><dd id="sA">5</dd></div><div><dt>keys and values kept</dt><dd id="sR">3.1%</dd></div></dl>
+      <dl class="stats"><div><dt>frames</dt><dd id="sS">500</dd></div><div><dt>anchor frames</dt><dd id="sA">5</dd></div><div><dt>keys and values kept</dt><dd id="sR">1.6%</dd></div></dl>
     </div>
     <p class="after">Delta-Walking expects frames in order, such as a video. When the order is unknown, the Delta-cover variant compares each frame with every anchor instead. On 500 shuffled 7-Scenes images it still runs 8.9× faster than VGGT.</p></div>
 
   <div class="block"><h3>Patches that attend alike share one result</h3>
-    <p>VGGT compares every patch with every patch, 5.6 billion pairs per layer for 96 photos. Follow a single one. The tip of the tallest sail finds the same tip in 94 of the 96 photos, and a patch from another photo looks at those same places. So the attention is computed once, and the other patch copies the result.</p>
-    <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="idea" aria-label="96 photos of the Sydney Opera House stand at their cameras. One patch on the tip of a sail sends light to the same tip in the other photos, and the rays meet in one 3D point. A patch from another photo lands on the same places. Their attention is 91 percent the same, unrelated patches reach 41 percent"></video></div>
-    <p class="cap">Real attention in global layer 13 of 24. The overlap is the median over 96 random pairs.</p>
+    <p>VGGT compares every patch with every patch. With 1,000 images that is hundreds of billions of pairs in each of its 24 global layers. Follow a single patch, the very top of the mountain in one photo of Dokdo. In every other photo its attention peaks on that same mountain top, and a patch from another photo looks at those same places. So the attention is computed once, and the other patch copies the result.</p>
+    <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="idea" aria-label="Photos of Dokdo stand at their cameras. A patch on the mountain top sends light to the same top in the other photos, and the rays meet in one 3D point. A patch from another photo lands on the same places. Their attention is 95 percent the same, unrelated patches share 44 percent"></video></div>
+    <p class="cap">Real attention of VGGT in global layer 13 of 24, on the Dokdo drone video.</p>
     <p class="gap">Every patch looks for its representative in the two nearest anchor images. A patch without a close match computes its own attention, and no feature is averaged or replaced.</p>
-    <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="share" aria-label="Patches fly from their photos to the anchor photos while the attention matrix shrinks from 75,072 by 75,072 to 23,350 queries by 4,365 keys, 1.8 percent of the pairs. Attention runs on what is left and the results fly back to every patch"></video></div>
-    <p class="cap">Real assignment of global layer 13. Violet patches share a result, amber patches compute their own. 16 of the 96 photos are drawn.</p>
+    <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="share" aria-label="Patches of Dokdo gather on the anchor photos while the attention matrix shrinks to 1.1 percent of its pairs. Attention runs on what is left and every patch gets its answer back"></video></div>
+    <p class="cap">Real assignment of global layer 13. Violet patches share a result, amber patches compute their own, and the attention matrix ends at 1.1% of its pairs.</p>
     <p class="gap"><b class="kv">Keys and values</b> are grouped the same way by their response to 16 probe queries, and a log&nbsp;M term gives each representative the weight of its whole group. With fewer <b class="qq">queries</b> and fewer keys, the attention matrix shrinks on both sides.</p></div>
 
   <div class="block"><h3>Features wait on the CPU</h3>
@@ -84,17 +84,17 @@
 <section class="wrap" id="depth">
   <h2>Every image keeps its own depth map</h2>
   <p class="lead">No token is merged away, so the prediction heads still see all of them.</p>
-  <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="harbour" aria-label="Depth maps wipe over the photos of the Opera House, then every pixel leaves its photo and the harbour forms in 3D"></video></div>
-  <p class="cap">96 drone photos of the Sydney Opera House.</p>
-  <div class="dark tri again"><video class="loop" muted loop playsinline preload="none" data-loop="depth" aria-label="Input video, VGGT depth and QuadVGGT depth side by side for 100 Colosseum images"></video><div class="labels" aria-hidden="true"><span>Input</span><span>VGGT</span><span class="o">QuadVGGT</span></div></div>
-  <p class="cap">100 images of the Colosseum. The two depth predictions differ by 2.2% at the median pixel, after one global scale for the whole sequence.</p>
+  <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="island" aria-label="Depth maps cover the photos of Dokdo, then every pixel leaves its photo and the islands form in 3D. 1,000 images in 48.3 seconds instead of 670.4"></video></div>
+  <p class="cap">1,000 images of Dokdo: 48.3 s with QuadVGGT, 670.4 s with VGGT (paper, Figure 1). The animation is drawn from a shorter clip of the same video.</p>
+  <div class="dark tri again"><video class="loop" muted loop playsinline preload="none" data-loop="depth" aria-label="Input video, VGGT depth and QuadVGGT depth side by side for the Colosseum drone video"></video><div class="labels" aria-hidden="true"><span>Input</span><span>VGGT</span><span class="o">QuadVGGT</span></div></div>
+  <p class="cap">Colosseum drone video. The two depth predictions differ by 2.2% at the median pixel, after one global scale for the whole sequence.</p>
 </section>
 
 <section class="wrap" id="drives">
   <h2>Kilometres in one pass</h2>
   <p class="lead">2,500 images of a 3.7 km KITTI drive take VGGT 732 seconds. QuadVGGT needs 153.</p>
   <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="kitti" aria-label="A camera follows the car through a reconstructed KITTI street, with the driving video in the corner. Four drives of 2,500 images take VGGT about 731 seconds and QuadVGGT 81 to 153 seconds"></video></div>
-  <p class="cap">The clip shows the first 130 images of drive 05. Over a full route both models drift by about the same amount, see the KITTI tab under Results.</p>
+  <p class="cap">Drive 05. The fly-through follows the start of the route. Over a full route both models drift by about the same amount, see the KITTI tab under Results.</p>
 </section>
 
 <section class="wrap" id="models">
@@ -120,7 +120,7 @@
       <button data-scene="da3" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>Depth Anything 3</b>500 images</span><em>26.4 s</em></button>
       <button data-scene="pi3" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>π³</b>500 images</span><em>33.8 s</em></button>
       <button data-scene="omega" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>VGGT-Ω</b>500 images</span><em>28.3 s</em></button></div>
-    <p class="vnote">Image counts and times are from the paper (Figures 1 and 8). For Yosemite it gives the time with Quotient Attention. The clouds in this viewer were computed from fewer frames of each scene, and each shows 260,000 of the predicted points. The two outputs are aligned by one similarity transform, because each forward pass has its own scale. Δ* is 0.002, except 0.004 for Depth Anything 3 and 0.0035 for VGGT-Ω in these clouds.</p>
+    <p class="vnote">Image counts and times are from the paper (Figures 1 and 8); for Yosemite it gives the time with Quotient Attention. Each cloud shows 260,000 predicted points from a shorter run of the same video, with every camera that run predicted. The two outputs are aligned by one similarity transform, because each forward pass has its own scale. Δ* is 0.002, except 0.004 for Depth Anything 3 and 0.0035 for VGGT-Ω in these clouds.</p>
   </div>
 </section>
 
@@ -135,8 +135,8 @@
   <p>QuadVGGT builds on the released code and weights of <a href="https://github.com/facebookresearch/vggt">VGGT</a>. We also thank the authors of FlashVGGT, Depth Anything 3, π³ and VGGT-Ω for sharing their models. The layout of this page follows the <a href="https://ubc-vision.github.io/solv3r/">Solv3R project page</a>.</p>
 </section>
 </main>
-<script src="static/js/data.js"></script>
-<script src="static/js/points.js"></script>
-<script src="static/js/main.js?v=4"></script>
+<script src="static/js/data.js?v=5"></script>
+<script src="static/js/points.js?v=5"></script>
+<script src="static/js/main.js?v=5"></script>
 </body>
 </html>

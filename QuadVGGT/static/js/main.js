@@ -32,8 +32,8 @@
 
   /* ---------- muted loops play only while visible ---------- */
   const vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; if (calm) v.controls = true; else v.play().catch(() => { v.controls = true; }); } else v.pause(); }), { rootMargin: '120px' });
-  const AR = { race: ['1880 / 1000', '1200 / 1612'], races: ['1880 / 1000', '1200 / 884'], close: ['1880 / 930', '1200 / 1560'], idea: ['1920 / 1040', '1240 / 736'], share: ['1920 / 1050', '1240 / 890'], harbour: ['1920 / 1040', '1440 / 1040'], kitti: ['1920 / 1010', '1200 / 1010'], hfo: ['1840 / 960', '1300 / 1220'], depth: ['1570 / 294', '518 / 894'], models: ['1760 / 700', '580 / 2100'] }, small = matchMedia('(max-width: 640px)');
-  $$('video.loop').forEach(v => { const n = v.dataset.loop, s = small.matches ? '_sm' : ''; v.style.setProperty('--ar', AR[n][s ? 1 : 0]); v.poster = `static/img/${n}${s}_poster.jpg?v=4`; v.dataset.src = `static/video/${n}${s}.mp4?v=4`; vio.observe(v); });
+  const AR = { race: ['1880 / 1000', '1200 / 1612'], races: ['1880 / 1000', '1200 / 884'], close: ['1880 / 930', '1200 / 1560'], idea: ['1920 / 1040', '1240 / 736'], share: ['1920 / 1050', '1240 / 890'], island: ['1920 / 1040', '1440 / 980'], kitti: ['1920 / 1010', '1200 / 1010'], hfo: ['1840 / 960', '1300 / 1220'], depth: ['1570 / 294', '518 / 894'], models: ['1760 / 700', '580 / 2100'] }, small = matchMedia('(max-width: 640px)');
+  $$('video.loop').forEach(v => { const n = v.dataset.loop, s = small.matches ? '_sm' : ''; v.style.setProperty('--ar', AR[n][s ? 1 : 0]); v.poster = `static/img/${n}${s}_poster.jpg?v=5`; v.dataset.src = `static/video/${n}${s}.mp4?v=5`; vio.observe(v); });
 
   /* ---------- time / memory chart (paper Table 3) ---------- */
   const T3 = { time: { v: [9.43, 182.27, 678.27], q: [4.01, 21.93, 45.80], max: 700, ticks: [0, 200, 400, 600], unit: 's', dg: 1 }, mem: { v: [11.80, 39.20, 72.40], q: [11.69, 31.23, 55.90], max: 80, ticks: [0, 20, 40, 60, 80], unit: 'GB', dg: 1 } };
@@ -55,7 +55,7 @@
     const cv = $('#walk'), sl = $('#delta'), g = cv.getContext('2d'), gram = {}, bt = $$('[data-walk]'); let meta, sc = 'yosemite', hoverF = -1;
     const toDelta = v => .0005 * Math.pow(16, v / 100);                       // 0.0005 to 0.008, 0.002 in the middle
     try { meta = await QD.json('walk.json'); } catch (e) { $('.walk').innerHTML = '<p>The anchor data could not be loaded. Reload the page to try again.</p>'; return; }
-    const atlas = { yosemite: ['static/img/yos_atlas.jpg', 10], bridge: ['static/img/bridge_atlas.jpg', 10] };
+    const atlas = { yosemite: 'static/img/yos_atlas500.jpg', bridge: 'static/img/bridge_atlas500.jpg' };
     async function load(s) { if (!gram[s]) gram[s] = new Uint16Array(await QD.bin(s + '_gram.bin')); return gram[s]; }
     function walk(D, S, mx, delta) { const a = [0, 1], d = [0, 0]; for (let f = 2; f < S; f++) { const v = D[f * S + a[a.length - 1]] / 65535 * mx; d.push(v); if (v > delta) a.push(f); } return { a, d }; }
     async function draw() {
@@ -66,9 +66,9 @@
       g.strokeStyle = '#b26a00'; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(L, Y(delta)); g.lineTo(R, Y(delta)); g.stroke(); g.setLineDash([]); g.fillStyle = '#b26a00'; g.textAlign = 'right'; g.fillText('Δ*', R, Y(delta) - 7);
       g.strokeStyle = '#1b1a26'; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); r.d.forEach((v, f) => { if (!f) g.moveTo(X(f), Y(v)); else g.lineTo(X(f), Y(v)); if (r.a.includes(f)) g.lineTo(X(f), B); }); g.stroke();
       g.fillStyle = '#5a45d6'; for (const a of r.a) { g.beginPath(); g.arc(X(a), B, 4.5, 0, 7); g.fill(); }
-      g.fillStyle = '#5b5a6b'; g.textAlign = 'left'; g.fillText('first frame', L, h - 5); g.textAlign = 'right'; g.fillText('last frame', R, h - 5);
-      const HW = m.wp * m.hp, keep = (r.a.length * HW + S * m.psi) / m.N; $('#sA').textContent = r.a.length; $('#sR').textContent = (keep * 100).toFixed(1) + '%';
-      const [src, rows] = atlas[sc], cap = w < 600 ? 8 : 20, sh = r.a.slice(0, cap); $('#anchorRow').innerHTML = sh.map(a => `<div><i style="background-image:url(${src});background-size:2000% ${rows * 100}%;background-position:${(a % 20) / 19 * 100}% ${Math.floor(a / 20) / (rows - 1) * 100}%"></i>${a}</div>`).join('') + (r.a.length > cap ? `<div class="more">+${r.a.length - cap} more</div>` : '');
+      g.fillStyle = '#5b5a6b'; g.textAlign = 'left'; g.fillText('frame 0', L, h - 5); g.textAlign = 'right'; g.fillText('frame ' + (S - 1), R, h - 5);
+      const HW = m.wp * m.hp, keep = (r.a.length * HW + S * m.psi) / m.N; $('#sS').textContent = S; $('#sA').textContent = r.a.length; $('#sR').textContent = (keep * 100).toFixed(1) + '%';
+      const src = atlas[sc], rows = Math.ceil(S / 20), cap = w < 600 ? 8 : 20, sh = r.a.slice(0, cap); $('#anchorRow').innerHTML = sh.map(a => `<div><i style="background-image:url(${src});background-size:2000% ${rows * 100}%;background-position:${(a % 20) / 19 * 100}% ${Math.floor(a / 20) / (rows - 1) * 100}%"></i>${a}</div>`).join('') + (r.a.length > cap ? `<div class="more">+${r.a.length - cap} more</div>` : '');
     }
     sl.oninput = draw; $('#deltaReset').onclick = () => { sl.value = 50; draw(); }; bt.forEach(b => b.onclick = () => { press(bt, b); sc = b.dataset.walk; draw(); }); addEventListener('resize', draw); draw();
   })();
@@ -83,10 +83,15 @@
     try { G = new PointGL(cv); } catch (e) { msg.textContent = 'This browser does not support WebGL 2, which the 3D view needs.'; return; }
     try { meta = await QD.json('scenes.json'); } catch (e) { msg.textContent = 'The point clouds could not be loaded. Reload the page to try again.'; return; }
     async function show(s) {
-      sc = s; st = { ...V[s] }; auto = !calm; press(bt, bt.find(b => b.dataset.scene === s)); $('#tagL').textContent = NAMES[s] || 'VGGT'; $('#tagR').textContent = NAMES[s] ? '+ Quotient Attention' : 'QuadVGGT'; if (!ready[s]) { const p = [0, 0], up = () => { if (sc === s) msg.textContent = `Loading the point clouds… ${Math.round((p[0] + p[1]) * 50)}%`; }; up();
+      sc = s; st = { ...V[s], ...(cams ? fit(s) : {}) }; auto = !calm; press(bt, bt.find(b => b.dataset.scene === s)); $('#tagL').textContent = NAMES[s] || 'VGGT'; $('#tagR').textContent = NAMES[s] ? '+ Quotient Attention' : 'QuadVGGT'; if (!ready[s]) { const p = [0, 0], up = () => { if (sc === s) msg.textContent = `Loading the point clouds… ${Math.round((p[0] + p[1]) * 50)}%`; }; up();
         try { const [a, b] = await Promise.all(['vggt', 'quad'].map((v, i) => QD.bin(`${s}_${v}.bin`, f => { p[i] = f; up(); }))); G.add(s + '_vggt', a, meta[s].lo, meta[s].hi); G.add(s + '_quad', b, meta[s].lo, meta[s].hi); ready[s] = 1; } catch (e) { if (sc === s) msg.textContent = 'The point clouds could not be loaded. Check the connection and pick the scene again.'; return; } }
       if (sc === s) { msg.textContent = ''; kick(); }
     }
+    function fit(s) { // with cameras on: centre on the camera path so the divider splits it, keep the cloud in view, sit the path just under the handle
+      const M = meta[s], C = M.vggt_cams.concat(M.quad_cams), m = [0, 1, 2].map(i => C.reduce((a, c) => a + c[i], 0) / C.length), P = C.concat([M.med || V[s].t]);
+      const r = P.reduce((a, c) => Math.max(a, Math.hypot(c[0] - m[0], c[1] - m[1], c[2] - m[2])), 0), dist = Math.max(V[s].dist * .8, r * 1.5), u = V3.norm(V[s].up || M.up);
+      return { t: m.map((v, i) => v + u[i] * dist * .07), dist }; }
+    const base = () => cams ? fit(sc).dist : V[sc].dist;
     const lines = {}; function frusta(s, v) { const k = s + v; if (!lines[k]) { lines[k] = []; for (const c of meta[s][v + '_cams']) lines[k].push(...frustum(c, .022 * meta[s].ext)); } return lines[k]; }
     function draw(now) {
       raf = 0; const d = dpr(), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
@@ -99,11 +104,11 @@
     function setX(v) { x = clamp(v, 0, 1); wipe.style.left = x * 100 + '%'; wipe.setAttribute('aria-valuenow', Math.round(x * 100)); $('#tagL').style.opacity = x < .08 ? 0 : 1; $('#tagR').style.opacity = x > .92 ? 0 : 1; kick(); }
     wipe.addEventListener('pointerdown', e => { wipe.setPointerCapture(e.pointerId); e.preventDefault(); wipe.focus(); }); wipe.addEventListener('pointermove', e => { if (wipe.hasPointerCapture(e.pointerId)) { const r = stage.getBoundingClientRect(); setX((e.clientX - r.left) / r.width); } });
     wipe.addEventListener('keydown', e => { const k = { ArrowLeft: -.02, ArrowRight: .02 }[e.key]; if (k) { setX(x + k); e.preventDefault(); } });
-    const pt = new Map(); let pinch = 0, active = false; const turn = (dx, dy) => { auto = false; st.az = clamp(st.az - dx * .005, -2.4, 2.4); st.el = clamp(st.el + dy * .005, .06, 1.45); kick(); }, zoom = f => { auto = false; st.dist = clamp(st.dist * f, V[sc].dist * .3, V[sc].dist * 2); kick(); };
+    const pt = new Map(); let pinch = 0, active = false; const turn = (dx, dy) => { auto = false; st.az = clamp(st.az - dx * .005, -2.4, 2.4); st.el = clamp(st.el + dy * .005, .06, 1.45); kick(); }, zoom = f => { auto = false; st.dist = clamp(st.dist * f, base() * .3, base() * 2); kick(); };
     cv.addEventListener('pointerdown', e => { pt.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); active = true; }); cv.addEventListener('pointermove', e => { const p = pt.get(e.pointerId); if (!p) return; if (pt.size === 1) turn(e.clientX - p[0], e.clientY - p[1]); pt.set(e.pointerId, [e.clientX, e.clientY]); if (pt.size === 2) { const [a, b] = [...pt.values()], q = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(pinch / q); pinch = q; } });
     const up = e => { pt.delete(e.pointerId); pinch = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); stage.addEventListener('pointerleave', () => { active = false; });
     cv.addEventListener('wheel', e => { if (!active) return; e.preventDefault(); zoom(Math.exp(e.deltaY * .0011)); }, { passive: false }); cv.addEventListener('keydown', e => { const k = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, 12], ArrowDown: [0, -12] }[e.key]; if (k) { turn(...k); e.preventDefault(); } else if (e.key === '+' || e.key === '=') zoom(.9); else if (e.key === '-') zoom(1.1); });
-    $('#tCam').onclick = e => { cams = !cams; e.target.setAttribute('aria-pressed', cams); kick(); }; $('#tReset').onclick = () => { st = { ...V[sc] }; setX(.5); }; if (!stage.requestFullscreen) $('#tFull').remove(); else $('#tFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen(); bt.forEach(b => b.onclick = () => show(b.dataset.scene)); new ResizeObserver(kick).observe(stage);
+    $('#tCam').onclick = e => { cams = !cams; e.target.setAttribute('aria-pressed', cams); Object.assign(st, cams ? fit(sc) : { t: V[sc].t, dist: V[sc].dist }); kick(); }; $('#tReset').onclick = () => { st = { ...V[sc], ...(cams ? fit(sc) : {}) }; setX(.5); }; if (!stage.requestFullscreen) $('#tFull').remove(); else $('#tFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen(); bt.forEach(b => b.onclick = () => show(b.dataset.scene)); new ResizeObserver(kick).observe(stage);
     let begun = false; new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { if (!begun) { begun = true; show('colosseum'); } kick(); } }, { rootMargin: '300px' }).observe(stage); window.__view = { set: (s, o) => show(s).then(() => { auto = false; Object.assign(st, o || {}); kick(); }), setX };
   })();
 
