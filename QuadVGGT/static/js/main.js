@@ -33,7 +33,7 @@
   /* ---------- muted loops play only while visible ---------- */
   const vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; if (calm) v.controls = true; else v.play().catch(() => { v.controls = true; }); } else v.pause(); }), { rootMargin: '120px' });
   const AR = { race: ['1880 / 1000', '1200 / 1612'], races: ['1880 / 1000', '1200 / 884'], close: ['1880 / 930', '1200 / 1560'], idea: ['1920 / 1040', '1240 / 736'], share: ['1920 / 1050', '1240 / 890'], harbour: ['1920 / 1040', '1440 / 1040'], kitti: ['1920 / 1010', '1200 / 1010'], hfo: ['1840 / 960', '1300 / 1220'], depth: ['1570 / 294', '518 / 894'], models: ['1760 / 700', '580 / 2100'] }, small = matchMedia('(max-width: 640px)');
-  $$('video.loop').forEach(v => { const n = v.dataset.loop, s = small.matches ? '_sm' : ''; v.style.setProperty('--ar', AR[n][s ? 1 : 0]); v.poster = `static/img/${n}${s}_poster.jpg`; v.dataset.src = `static/video/${n}${s}.mp4`; vio.observe(v); });
+  $$('video.loop').forEach(v => { const n = v.dataset.loop, s = small.matches ? '_sm' : ''; v.style.setProperty('--ar', AR[n][s ? 1 : 0]); v.poster = `static/img/${n}${s}_poster.jpg?v=4`; v.dataset.src = `static/video/${n}${s}.mp4?v=4`; vio.observe(v); });
 
   /* ---------- time / memory chart (paper Table 3) ---------- */
   const T3 = { time: { v: [9.43, 182.27, 678.27], q: [4.01, 21.93, 45.80], max: 700, ticks: [0, 200, 400, 600], unit: 's', dg: 1 }, mem: { v: [11.80, 39.20, 72.40], q: [11.69, 31.23, 55.90], max: 80, ticks: [0, 20, 40, 60, 80], unit: 'GB', dg: 1 } };
@@ -66,8 +66,8 @@
       g.strokeStyle = '#b26a00'; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(L, Y(delta)); g.lineTo(R, Y(delta)); g.stroke(); g.setLineDash([]); g.fillStyle = '#b26a00'; g.textAlign = 'right'; g.fillText('Δ*', R, Y(delta) - 7);
       g.strokeStyle = '#1b1a26'; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); r.d.forEach((v, f) => { if (!f) g.moveTo(X(f), Y(v)); else g.lineTo(X(f), Y(v)); if (r.a.includes(f)) g.lineTo(X(f), B); }); g.stroke();
       g.fillStyle = '#5a45d6'; for (const a of r.a) { g.beginPath(); g.arc(X(a), B, 4.5, 0, 7); g.fill(); }
-      g.fillStyle = '#5b5a6b'; g.textAlign = 'left'; g.fillText('frame 0', L, h - 5); g.textAlign = 'right'; g.fillText(String(S - 1), R, h - 5);
-      const HW = m.wp * m.hp, keep = (r.a.length * HW + S * m.psi) / m.N; $('#sA').textContent = r.a.length; $('#sS').textContent = S; $('#sR').textContent = (keep * 100).toFixed(1) + '%';
+      g.fillStyle = '#5b5a6b'; g.textAlign = 'left'; g.fillText('first frame', L, h - 5); g.textAlign = 'right'; g.fillText('last frame', R, h - 5);
+      const HW = m.wp * m.hp, keep = (r.a.length * HW + S * m.psi) / m.N; $('#sA').textContent = r.a.length; $('#sR').textContent = (keep * 100).toFixed(1) + '%';
       const [src, rows] = atlas[sc], cap = w < 600 ? 8 : 20, sh = r.a.slice(0, cap); $('#anchorRow').innerHTML = sh.map(a => `<div><i style="background-image:url(${src});background-size:2000% ${rows * 100}%;background-position:${(a % 20) / 19 * 100}% ${Math.floor(a / 20) / (rows - 1) * 100}%"></i>${a}</div>`).join('') + (r.a.length > cap ? `<div class="more">+${r.a.length - cap} more</div>` : '');
     }
     sl.oninput = draw; $('#deltaReset').onclick = () => { sl.value = 50; draw(); }; bt.forEach(b => b.onclick = () => { press(bt, b); sc = b.dataset.walk; draw(); }); addEventListener('resize', draw); draw();
