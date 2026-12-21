@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://siw00-lim.github.io/QuadVGGT/static/img/film_poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="static/img/favicon.svg">
-<link rel="stylesheet" href="static/css/style.css">
+<link rel="stylesheet" href="static/css/style.css?v=2">
 </head>
 <body>
 <header class="top wrap">
@@ -113,21 +113,70 @@
       <div id="wipe" role="slider" aria-label="Divider between VGGT and QuadVGGT" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0"><i></i></div>
       <span class="tag l" id="tagL">VGGT</span><span class="tag r" id="tagR">QuadVGGT</span><div class="vmsg" id="vmsg">Loading the point clouds…</div>
       <div class="tools"><button id="tReset">Reset view</button><button id="tFull">Full screen</button></div></div>
-    <div class="scenes" role="group" aria-label="Scene">
-      <p class="sub">VGGT</p>
+    <!-- scenes:start -->
+    <div class="stabs" role="tablist" aria-label="Scenes">
+      <button role="tab" id="tab-video" aria-controls="pan-video" aria-selected="true" tabindex="0">Drone videos</button>
+      <button role="tab" id="tab-kitti" aria-controls="pan-kitti" aria-selected="false" tabindex="-1">KITTI <small>11</small></button>
+      <button role="tab" id="tab-7s" aria-controls="pan-7s" aria-selected="false" tabindex="-1">7-Scenes <small>7</small></button>
+      <button role="tab" id="tab-scannet" aria-controls="pan-scannet" aria-selected="false" tabindex="-1">ScanNet <small>10</small></button>
+      <button role="tab" id="tab-nrgbd" aria-controls="pan-nrgbd" aria-selected="false" tabindex="-1">N-RGBD <small>9</small></button>
+    </div>
+    <div class="scenes" id="pan-video" role="tabpanel" aria-labelledby="tab-video">
       <button data-scene="colosseum" aria-pressed="true"><img src="static/img/thumb_colosseum.jpg" alt=""><span><b>Colosseum</b>drone video</span></button>
       <button data-scene="island" aria-pressed="false"><img src="static/img/thumb_island.jpg" alt=""><span><b>Island</b>1,000 images</span><em>670.4 s → 48.3 s</em></button>
       <button data-scene="yosemite" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>Yosemite</b>500 images</span><em>31.4 s</em></button>
-      <p class="sub">Other models on Yosemite</p>
-      <button data-scene="da3" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>Depth Anything 3</b>500 images</span><em>26.4 s</em></button>
-      <button data-scene="pi3" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>π³</b>500 images</span><em>33.8 s</em></button>
-      <button data-scene="omega" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>VGGT-Ω</b>500 images</span><em>28.3 s</em></button>
-      <p class="sub">Benchmarks, 1,000 images</p>
-      <button data-scene="kitti" aria-pressed="false"><img src="static/img/thumb_kitti.jpg" alt=""><span><b>KITTI 05</b>1,000 images</span><em>119.3 s → 20.1 s</em></button>
-      <button data-scene="chess" aria-pressed="false"><img src="static/img/thumb_chess.jpg" alt=""><span><b>7-Scenes chess</b>1,000 images</span><em>745.3 s → 53.0 s</em></button>
-      <button data-scene="scannet" aria-pressed="false"><img src="static/img/thumb_scannet.jpg" alt=""><span><b>ScanNet scene0000</b>1,000 images</span><em>746.8 s → 51.0 s</em></button>
-      <button data-scene="nrgbd" aria-pressed="false"><img src="static/img/thumb_nrgbd.jpg" alt=""><span><b>N-RGBD kitchen</b>1,000 images</span><em>749.0 s → 46.4 s</em></button></div>
-    <p class="vnote">For the videos, image counts and times are from the paper (Figures 1 and 8); for Yosemite it gives the time with Quotient Attention. Each video cloud shows 260,000 predicted points from a shorter run of the same video. The four benchmark scenes are full 1,000-image runs on one A100, timed by us, with the same feature offloading for both models: KITTI drive 05, 7-Scenes chess, ScanNet scene0000_00 and Neural RGB-D complete_kitchen. The two outputs are aligned by one similarity transform, because each forward pass has its own scale. Δ* is 0.002, except 0.004 for Depth Anything 3 and 0.0035 for VGGT-Ω.</p>
+    </div>
+    <div class="scenes bench" id="pan-kitti" role="tabpanel" aria-labelledby="tab-kitti" hidden>
+      <p class="sub">KITTI odometry drives 00 to 10: the first 1,000 images of each (drive 03: 801, drive 04: 271). Together: VGGT 1,136.5 s, QuadVGGT 207.2 s (5.5×).</p>
+      <button data-scene="kitti00" aria-pressed="false"><img src="static/img/thumb_kitti00.jpg" alt="" loading="lazy"><span><b>Drive 00</b>1,000 images</span><em>116.7 s → 21.0 s</em></button>
+      <button data-scene="kitti01" aria-pressed="false"><img src="static/img/thumb_kitti01.jpg" alt="" loading="lazy"><span><b>Drive 01</b>1,000 images</span><em>116.4 s → 15.6 s</em></button>
+      <button data-scene="kitti02" aria-pressed="false"><img src="static/img/thumb_kitti02.jpg" alt="" loading="lazy"><span><b>Drive 02</b>1,000 images</span><em>114.3 s → 20.8 s</em></button>
+      <button data-scene="kitti03" aria-pressed="false"><img src="static/img/thumb_kitti03.jpg" alt="" loading="lazy"><span><b>Drive 03</b>801 images</span><em>76.0 s → 15.6 s</em></button>
+      <button data-scene="kitti04" aria-pressed="false"><img src="static/img/thumb_kitti04.jpg" alt="" loading="lazy"><span><b>Drive 04</b>271 images</span><em>10.8 s → 4.3 s</em></button>
+      <button data-scene="kitti05" aria-pressed="false"><img src="static/img/thumb_kitti05.jpg" alt="" loading="lazy"><span><b>Drive 05</b>1,000 images</span><em>119.3 s → 20.1 s</em></button>
+      <button data-scene="kitti06" aria-pressed="false"><img src="static/img/thumb_kitti06.jpg" alt="" loading="lazy"><span><b>Drive 06</b>1,000 images</span><em>117.7 s → 21.5 s</em></button>
+      <button data-scene="kitti07" aria-pressed="false"><img src="static/img/thumb_kitti07.jpg" alt="" loading="lazy"><span><b>Drive 07</b>1,000 images</span><em>116.5 s → 21.9 s</em></button>
+      <button data-scene="kitti08" aria-pressed="false"><img src="static/img/thumb_kitti08.jpg" alt="" loading="lazy"><span><b>Drive 08</b>1,000 images</span><em>114.0 s → 21.8 s</em></button>
+      <button data-scene="kitti09" aria-pressed="false"><img src="static/img/thumb_kitti09.jpg" alt="" loading="lazy"><span><b>Drive 09</b>1,000 images</span><em>117.8 s → 21.6 s</em></button>
+      <button data-scene="kitti10" aria-pressed="false"><img src="static/img/thumb_kitti10.jpg" alt="" loading="lazy"><span><b>Drive 10</b>1,000 images</span><em>117.0 s → 23.0 s</em></button>
+    </div>
+    <div class="scenes bench" id="pan-7s" role="tabpanel" aria-labelledby="tab-7s" hidden>
+      <p class="sub">Sequence 1 of each scene, 1,000 images (stairs: sequence 2, 500). Together: VGGT 4,625.4 s, QuadVGGT 327.2 s (14.1×).</p>
+      <button data-scene="7s_chess" aria-pressed="false"><img src="static/img/thumb_7s_chess.jpg" alt="" loading="lazy"><span><b>chess</b>1,000 images</span><em>745.3 s → 53.0 s</em></button>
+      <button data-scene="7s_fire" aria-pressed="false"><img src="static/img/thumb_7s_fire.jpg" alt="" loading="lazy"><span><b>fire</b>1,000 images</span><em>737.9 s → 50.3 s</em></button>
+      <button data-scene="7s_heads" aria-pressed="false"><img src="static/img/thumb_7s_heads.jpg" alt="" loading="lazy"><span><b>heads</b>1,000 images</span><em>728.8 s → 50.6 s</em></button>
+      <button data-scene="7s_office" aria-pressed="false"><img src="static/img/thumb_7s_office.jpg" alt="" loading="lazy"><span><b>office</b>1,000 images</span><em>730.4 s → 52.4 s</em></button>
+      <button data-scene="7s_pumpkin" aria-pressed="false"><img src="static/img/thumb_7s_pumpkin.jpg" alt="" loading="lazy"><span><b>pumpkin</b>1,000 images</span><em>748.7 s → 47.1 s</em></button>
+      <button data-scene="7s_redkitchen" aria-pressed="false"><img src="static/img/thumb_7s_redkitchen.jpg" alt="" loading="lazy"><span><b>redkitchen</b>1,000 images</span><em>749.7 s → 49.4 s</em></button>
+      <button data-scene="7s_stairs" aria-pressed="false"><img src="static/img/thumb_7s_stairs.jpg" alt="" loading="lazy"><span><b>stairs</b>500 images</span><em>184.6 s → 24.4 s</em></button>
+    </div>
+    <div class="scenes bench" id="pan-scannet" role="tabpanel" aria-labelledby="tab-scannet" hidden>
+      <p class="sub">Every fifth scene of ScanNet-50: the first 1,000 posed images of each (scene0136_01: 787). Together: VGGT 7,137.2 s, QuadVGGT 553.3 s (12.9×).</p>
+      <button data-scene="sn0000" aria-pressed="false"><img src="static/img/thumb_sn0000.jpg" alt="" loading="lazy"><span><b>scene0000_00</b>1,000 images</span><em>746.8 s → 51.0 s</em></button>
+      <button data-scene="sn0071" aria-pressed="false"><img src="static/img/thumb_sn0071.jpg" alt="" loading="lazy"><span><b>scene0071_00</b>1,000 images</span><em>730.8 s → 48.0 s</em></button>
+      <button data-scene="sn0136" aria-pressed="false"><img src="static/img/thumb_sn0136.jpg" alt="" loading="lazy"><span><b>scene0136_01</b>787 images</span><em>462.5 s → 41.1 s</em></button>
+      <button data-scene="sn0207" aria-pressed="false"><img src="static/img/thumb_sn0207.jpg" alt="" loading="lazy"><span><b>scene0207_01</b>1,000 images</span><em>749.6 s → 53.9 s</em></button>
+      <button data-scene="sn0280" aria-pressed="false"><img src="static/img/thumb_sn0280.jpg" alt="" loading="lazy"><span><b>scene0280_00</b>1,000 images</span><em>726.8 s → 78.3 s</em></button>
+      <button data-scene="sn0353" aria-pressed="false"><img src="static/img/thumb_sn0353.jpg" alt="" loading="lazy"><span><b>scene0353_02</b>1,000 images</span><em>753.1 s → 57.8 s</em></button>
+      <button data-scene="sn0421" aria-pressed="false"><img src="static/img/thumb_sn0421.jpg" alt="" loading="lazy"><span><b>scene0421_02</b>1,000 images</span><em>733.6 s → 54.6 s</em></button>
+      <button data-scene="sn0493" aria-pressed="false"><img src="static/img/thumb_sn0493.jpg" alt="" loading="lazy"><span><b>scene0493_01</b>1,000 images</span><em>750.1 s → 53.5 s</em></button>
+      <button data-scene="sn0571" aria-pressed="false"><img src="static/img/thumb_sn0571.jpg" alt="" loading="lazy"><span><b>scene0571_00</b>1,000 images</span><em>733.6 s → 59.4 s</em></button>
+      <button data-scene="sn0631" aria-pressed="false"><img src="static/img/thumb_sn0631.jpg" alt="" loading="lazy"><span><b>scene0631_01</b>1,000 images</span><em>750.3 s → 55.7 s</em></button>
+    </div>
+    <div class="scenes bench" id="pan-nrgbd" role="tabpanel" aria-labelledby="tab-nrgbd" hidden>
+      <p class="sub">All Neural RGB-D scenes: the first 1,000 images of each (morning_apartment: 920, thin_geometry: 395). Together: VGGT 5,944.2 s, QuadVGGT 359.8 s (16.5×). On breakfast_room the cameras of VGGT go wrong (1.01 m from the true path, QuadVGGT 0.02 m), so that view is set in the frame of QuadVGGT.</p>
+      <button data-scene="nr_breakfast_room" aria-pressed="false"><img src="static/img/thumb_nr_breakfast_room.jpg" alt="" loading="lazy"><span><b>breakfast_room</b>1,000 images</span><em>729.9 s → 43.2 s</em></button>
+      <button data-scene="nr_complete_kitchen" aria-pressed="false"><img src="static/img/thumb_nr_complete_kitchen.jpg" alt="" loading="lazy"><span><b>complete_kitchen</b>1,000 images</span><em>749.0 s → 46.4 s</em></button>
+      <button data-scene="nr_green_room" aria-pressed="false"><img src="static/img/thumb_nr_green_room.jpg" alt="" loading="lazy"><span><b>green_room</b>1,000 images</span><em>750.9 s → 45.9 s</em></button>
+      <button data-scene="nr_grey_white_room" aria-pressed="false"><img src="static/img/thumb_nr_grey_white_room.jpg" alt="" loading="lazy"><span><b>grey_white_room</b>1,000 images</span><em>727.6 s → 40.7 s</em></button>
+      <button data-scene="nr_kitchen" aria-pressed="false"><img src="static/img/thumb_nr_kitchen.jpg" alt="" loading="lazy"><span><b>kitchen</b>1,000 images</span><em>748.8 s → 44.4 s</em></button>
+      <button data-scene="nr_morning_apartment" aria-pressed="false"><img src="static/img/thumb_nr_morning_apartment.jpg" alt="" loading="lazy"><span><b>morning_apartment</b>920 images</span><em>637.2 s → 39.1 s</em></button>
+      <button data-scene="nr_staircase" aria-pressed="false"><img src="static/img/thumb_nr_staircase.jpg" alt="" loading="lazy"><span><b>staircase</b>1,000 images</span><em>732.9 s → 43.0 s</em></button>
+      <button data-scene="nr_thin_geometry" aria-pressed="false"><img src="static/img/thumb_nr_thin_geometry.jpg" alt="" loading="lazy"><span><b>thin_geometry</b>395 images</span><em>116.8 s → 14.9 s</em></button>
+      <button data-scene="nr_whiteroom" aria-pressed="false"><img src="static/img/thumb_nr_whiteroom.jpg" alt="" loading="lazy"><span><b>whiteroom</b>1,000 images</span><em>751.1 s → 42.2 s</em></button>
+    </div>
+    <!-- scenes:end -->
+    <p class="vnote">Drone videos: image counts and times are from the paper (Figures 1 and 8); for Yosemite it gives the time with Quotient Attention. Each of these clouds shows 260,000 predicted points from a shorter run of the same video. Benchmarks: full runs of up to 1,000 images on one A100, timed by us with the same feature offloading for both models; each cloud shows 200,000 points. The two outputs are aligned by one similarity transform, because each forward pass has its own scale. Δ* is 0.002.</p>
   </div>
 </section>
 
@@ -142,8 +191,8 @@
   <p>QuadVGGT builds on the released code and weights of <a href="https://github.com/facebookresearch/vggt">VGGT</a>. We also thank the authors of FlashVGGT, Depth Anything 3, π³ and VGGT-Ω for sharing their models.</p>
 </section>
 </main>
-<script src="static/js/data.js?v=7"></script>
+<script src="static/js/data.js?v=8"></script>
 <script src="static/js/points.js?v=5"></script>
-<script src="static/js/main.js?v=10"></script>
+<script src="static/js/main.js?v=11"></script>
 </body>
 </html>

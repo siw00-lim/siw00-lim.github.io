@@ -77,14 +77,14 @@
   (async () => {
     const cv = $('#view'), stage = $('#stage'), msg = $('#vmsg'), wipe = $('#wipe'), bt = $$('[data-scene]'); let G, meta;
     const V = { colosseum: { t: [0, .075, .70], dist: 1.0, el: .5, az: -.2, size: .0030, gain: 1.12 }, island: { t: [.02, .08, .90], dist: 1.16, el: .36, az: -.35, size: .0037, gain: 1.08 }, yosemite: { up: [0, -.96, -.28], t: [.13, .14, .80], dist: 1.36, el: .42, az: .45, size: .0046, gain: 1.3 } };
-    for (const k of ['da3', 'pi3', 'omega']) V[k] = { ...V.yosemite };
-    Object.assign(V, { chess: { t: [.05, .17, 1.0], dist: 1.3, el: .5, az: 0, size: .0032, gain: 1.1 }, kitti: { t: [.44, -.02, .5], dist: 1.25, el: .95, az: .3, size: .0034, gain: 1.15 }, scannet: { t: [-.4, .17, .4], dist: 2.7, el: .95, az: 0, size: .0036, gain: 1.1 }, nrgbd: { t: [.16, .09, .75], dist: 1.85, el: .5, az: 0, size: .0034, gain: 1.1 } });   // 1,000-image benchmark runs (prep/bench1000.py)
-    const NAMES = { da3: 'Depth Anything 3', pi3: 'π³', omega: 'VGGT-Ω' };
+    Object.assign(V, { '7s_chess': { t: [.05, .17, 1.0], dist: 1.3, el: .5, az: 0, size: .0032, gain: 1.1 }, kitti05: { t: [.44, -.02, .5], dist: 1.25, el: .95, az: .3, size: .0034, gain: 1.15 }, sn0000: { t: [-.4, .17, .4], dist: 2.7, el: .95, az: 0, size: .0036, gain: 1.1 }, nr_complete_kitchen: { t: [.16, .09, .75], dist: 1.85, el: .5, az: 0, size: .0034, gain: 1.1 }, nr_breakfast_room: { t: [.015, -.06, .9], dist: 1.7, el: .6, az: 0, size: .0034, gain: 1.1 } });   // benchmark runs (prep/bench1000.py); the others get autoV
+    // benchmark scenes without a hand-set view: look at the point median from above, at a distance set by the scene extent
+    const autoV = s => { const m = meta[s], road = s.startsWith('kitti'), top = road || s.startsWith('sn'); return { t: m.med, dist: (road ? 1.4 : 1.75) * m.ext, el: top ? .95 : .7, az: 0, size: .0034, gain: 1.1 }; };
     let sc = 'colosseum', st = { ...V.colosseum }, x = .5, auto = !calm, vis = false, raf = 0, last = 0, ready = {};
     try { G = new PointGL(cv); } catch (e) { msg.textContent = 'This browser does not support WebGL 2, which the 3D view needs.'; return; }
     try { meta = await QD.json('scenes.json'); } catch (e) { msg.textContent = 'The point clouds could not be loaded. Reload the page to try again.'; return; }
     async function show(s) {
-      sc = s; st = { ...V[s] }; auto = !calm; press(bt, bt.find(b => b.dataset.scene === s)); $('#tagL').textContent = NAMES[s] || 'VGGT'; $('#tagR').textContent = NAMES[s] ? '+ Quotient Attention' : 'QuadVGGT'; if (!ready[s]) { const p = [0, 0], up = () => { if (sc === s) msg.textContent = `Loading the point clouds… ${Math.round((p[0] + p[1]) * 50)}%`; }; up();
+      if (!V[s]) V[s] = autoV(s); sc = s; st = { ...V[s] }; auto = !calm; press(bt, bt.find(b => b.dataset.scene === s)); if (!ready[s]) { const p = [0, 0], up = () => { if (sc === s) msg.textContent = `Loading the point clouds… ${Math.round((p[0] + p[1]) * 50)}%`; }; up();
         try { const [a, b] = await Promise.all(['vggt', 'quad'].map((v, i) => QD.bin(`${s}_${v}.bin`, f => { p[i] = f; up(); }))); G.add(s + '_vggt', a, meta[s].lo, meta[s].hi); G.add(s + '_quad', b, meta[s].lo, meta[s].hi); ready[s] = 1; } catch (e) { if (sc === s) msg.textContent = 'The point clouds could not be loaded. Check the connection and pick the scene again.'; return; } }
       if (sc === s) { msg.textContent = ''; kick(); }
     }
@@ -104,6 +104,10 @@
     const up = e => { pt.delete(e.pointerId); pinch = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); stage.addEventListener('pointerleave', () => { active = false; });
     cv.addEventListener('wheel', e => { if (!active) return; e.preventDefault(); zoom(Math.exp(e.deltaY * .0011)); }, { passive: false }); cv.addEventListener('keydown', e => { const k = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, 12], ArrowDown: [0, -12] }[e.key]; if (k) { turn(...k); e.preventDefault(); } else if (e.key === '+' || e.key === '=') zoom(.9); else if (e.key === '-') zoom(1.1); });
     $('#tReset').onclick = () => { st = { ...V[sc] }; setX(.5); }; if (!stage.requestFullscreen) $('#tFull').remove(); else $('#tFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen(); bt.forEach(b => b.onclick = () => show(b.dataset.scene)); new ResizeObserver(kick).observe(stage);
+    // scene tabs, one per benchmark: opening a tab shows its last-picked scene, else its first
+    const tabs = $$('.stabs [role=tab]'), lastPick = {}, pick = t => { tabs.forEach(u => { const on = u === t; u.setAttribute('aria-selected', on); u.tabIndex = on ? 0 : -1; $('#' + u.getAttribute('aria-controls')).hidden = !on; }); const p = $('#' + t.getAttribute('aria-controls')), b = p.querySelector(`[data-scene="${lastPick[p.id]}"]`) || p.querySelector('[data-scene]'); if (b) show(b.dataset.scene); };
+    bt.forEach(b => b.addEventListener('click', () => { lastPick[b.closest('[role=tabpanel]').id] = b.dataset.scene; }));
+    tabs.forEach((t, i) => { t.onclick = () => pick(t); t.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); pick(n); e.preventDefault(); } }; });
     let begun = false; new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { if (!begun) { begun = true; show('colosseum'); } kick(); } }, { rootMargin: '300px' }).observe(stage); window.__view = { set: (s, o) => show(s).then(() => { auto = false; Object.assign(st, o || {}); kick(); }), setX };
   })();
 

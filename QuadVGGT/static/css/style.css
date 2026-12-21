@@ -118,6 +118,20 @@ details img { width: 100%; max-width: 1000px; height: auto; margin-top: 18px; }
 .scenes span { align-self: end; }
 .scenes em { font: 500 13px var(--mono); color: var(--nours); align-self: start; }
 .vnote { color: var(--ntext2); font-size: 14px; margin-top: 16px; }
+.stabs { display: flex; gap: 2px; margin-top: 18px; border-bottom: 1px solid var(--nline); overflow-x: auto; scrollbar-width: none; }
+.stabs::-webkit-scrollbar { display: none; }
+.stabs button { flex: none; font: 500 15px var(--sans); color: var(--ntext2); background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 10px 14px 9px; cursor: pointer; white-space: nowrap; }
+.stabs button:hover { color: var(--ntext); }
+.stabs button[aria-selected=true] { color: var(--ntext); border-bottom-color: var(--nours); }
+.stabs button:focus-visible { outline: 2px solid var(--nours); outline-offset: -2px; border-radius: 6px 6px 0 0; }
+.stabs small { font: 500 12px var(--mono); color: var(--ntext2); margin-left: 5px; }
+.scenes[hidden] { display: none; }
+.scenes.bench { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.scenes.bench button { grid-template-columns: minmax(0, 1fr); gap: 3px; align-content: start; }
+.scenes.bench img { grid-row: auto; width: 100%; height: auto; aspect-ratio: 16 / 10; margin-bottom: 4px; }
+.scenes.bench b { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scenes.bench span { font-size: 13px; }
+.scenes.bench em { font-size: 12px; }
 
 /* tables */
 .tscroll { overflow-x: auto; }
@@ -141,6 +155,9 @@ pre { margin: 0; background: var(--tint); border-radius: 12px; padding: 22px 24p
   h2 { font-size: 27px; }
   .split { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .scenes { grid-template-columns: minmax(0, 1fr); }
+  .scenes.bench { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stabs button { padding: 9px 11px 8px; font-size: 14px; }
+  .stabs { -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); padding-right: 40px; }
   .seg.center { justify-content: flex-start; }
   .viewer { padding: 18px 14px; }
   .stage { aspect-ratio: 4 / 5; }
