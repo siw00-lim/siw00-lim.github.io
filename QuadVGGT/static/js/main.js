@@ -79,36 +79,30 @@
     const V = { colosseum: { t: [0, .075, .70], dist: 1.0, el: .5, az: -.2, size: .0030, gain: 1.12 }, dokdo: { t: [.02, .08, .90], dist: 1.16, el: .36, az: -.35, size: .0037, gain: 1.08 }, yosemite: { up: [0, -.96, -.28], t: [.13, .14, .80], dist: 1.36, el: .42, az: .45, size: .0046, gain: 1.3 } };
     for (const k of ['da3', 'pi3', 'omega']) V[k] = { ...V.yosemite };
     const NAMES = { da3: 'Depth Anything 3', pi3: 'π³', omega: 'VGGT-Ω' };
-    let sc = 'colosseum', st = { ...V.colosseum }, x = .5, auto = !calm, cams = false, vis = false, raf = 0, last = 0, ready = {};
+    let sc = 'colosseum', st = { ...V.colosseum }, x = .5, auto = !calm, vis = false, raf = 0, last = 0, ready = {};
     try { G = new PointGL(cv); } catch (e) { msg.textContent = 'This browser does not support WebGL 2, which the 3D view needs.'; return; }
     try { meta = await QD.json('scenes.json'); } catch (e) { msg.textContent = 'The point clouds could not be loaded. Reload the page to try again.'; return; }
     async function show(s) {
-      sc = s; st = { ...V[s], ...(cams ? fit(s) : {}) }; auto = !calm; press(bt, bt.find(b => b.dataset.scene === s)); $('#tagL').textContent = NAMES[s] || 'VGGT'; $('#tagR').textContent = NAMES[s] ? '+ Quotient Attention' : 'QuadVGGT'; if (!ready[s]) { const p = [0, 0], up = () => { if (sc === s) msg.textContent = `Loading the point clouds… ${Math.round((p[0] + p[1]) * 50)}%`; }; up();
+      sc = s; st = { ...V[s] }; auto = !calm; press(bt, bt.find(b => b.dataset.scene === s)); $('#tagL').textContent = NAMES[s] || 'VGGT'; $('#tagR').textContent = NAMES[s] ? '+ Quotient Attention' : 'QuadVGGT'; if (!ready[s]) { const p = [0, 0], up = () => { if (sc === s) msg.textContent = `Loading the point clouds… ${Math.round((p[0] + p[1]) * 50)}%`; }; up();
         try { const [a, b] = await Promise.all(['vggt', 'quad'].map((v, i) => QD.bin(`${s}_${v}.bin`, f => { p[i] = f; up(); }))); G.add(s + '_vggt', a, meta[s].lo, meta[s].hi); G.add(s + '_quad', b, meta[s].lo, meta[s].hi); ready[s] = 1; } catch (e) { if (sc === s) msg.textContent = 'The point clouds could not be loaded. Check the connection and pick the scene again.'; return; } }
       if (sc === s) { msg.textContent = ''; kick(); }
     }
-    function fit(s) { // with cameras on: centre on the camera path so the divider splits it, keep the cloud in view, sit the path just under the handle
-      const M = meta[s], C = M.vggt_cams.concat(M.quad_cams), m = [0, 1, 2].map(i => C.reduce((a, c) => a + c[i], 0) / C.length), P = C.concat([M.med || V[s].t]);
-      const r = P.reduce((a, c) => Math.max(a, Math.hypot(c[0] - m[0], c[1] - m[1], c[2] - m[2])), 0), dist = Math.max(V[s].dist * .8, r * 1.5), u = V3.norm(V[s].up || M.up);
-      return { t: m.map((v, i) => v + u[i] * dist * .07), dist }; }
-    const base = () => cams ? fit(sc).dist : V[sc].dist;
-    const lines = {}; function frusta(s, v) { const k = s + v; if (!lines[k]) { lines[k] = []; for (const c of meta[s][v + '_cams']) lines[k].push(...frustum(c, .022 * meta[s].ext)); } return lines[k]; }
     function draw(now) {
       raf = 0; const d = dpr(), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       const dt = Math.min(.05, (now - last) / 1000); last = now; if (auto) st.az += dt * .09 * Math.cos(now / 9000); G.clear(); if (!ready[sc]) return; const v = V[sc], asp = w / h;
       const cam = orbitCam({ target: st.t, up: v.up || meta[sc].up, front: [0, 0, 1], az: st.az, el: st.el, dist: st.dist * Math.max(1, 1.5 / asp), fov: 38 }), X = Math.round(w * x), o = { cam, view: [0, 0, w, h], size: v.size, gain: v.gain, pxMax: 18 * d };
-      G.draw({ ...o, cloud: sc + '_vggt', clip: [0, 0, X, h], lines: cams && frusta(sc, 'vggt'), lineColor: [.78, .8, .86, .9] }); G.draw({ ...o, cloud: sc + '_quad', clip: [X, 0, w - X, h], lines: cams && frusta(sc, 'quad'), lineColor: [.66, .61, 1, .95] });
+      G.draw({ ...o, cloud: sc + '_vggt', clip: [0, 0, X, h], }); G.draw({ ...o, cloud: sc + '_quad', clip: [X, 0, w - X, h], });
       if (auto && vis) kick();
     }
     const kick = () => { if (!raf) raf = requestAnimationFrame(t => { if (t - last > 200) last = t; draw(t); }); };
     function setX(v) { x = clamp(v, 0, 1); wipe.style.left = x * 100 + '%'; wipe.setAttribute('aria-valuenow', Math.round(x * 100)); $('#tagL').style.opacity = x < .08 ? 0 : 1; $('#tagR').style.opacity = x > .92 ? 0 : 1; kick(); }
     wipe.addEventListener('pointerdown', e => { wipe.setPointerCapture(e.pointerId); e.preventDefault(); wipe.focus(); }); wipe.addEventListener('pointermove', e => { if (wipe.hasPointerCapture(e.pointerId)) { const r = stage.getBoundingClientRect(); setX((e.clientX - r.left) / r.width); } });
     wipe.addEventListener('keydown', e => { const k = { ArrowLeft: -.02, ArrowRight: .02 }[e.key]; if (k) { setX(x + k); e.preventDefault(); } });
-    const pt = new Map(); let pinch = 0, active = false; const turn = (dx, dy) => { auto = false; st.az = clamp(st.az - dx * .005, -2.4, 2.4); st.el = clamp(st.el + dy * .005, .06, 1.45); kick(); }, zoom = f => { auto = false; st.dist = clamp(st.dist * f, base() * .3, base() * 2); kick(); };
+    const pt = new Map(); let pinch = 0, active = false; const turn = (dx, dy) => { auto = false; st.az = clamp(st.az - dx * .005, -2.4, 2.4); st.el = clamp(st.el + dy * .005, .06, 1.45); kick(); }, zoom = f => { auto = false; st.dist = clamp(st.dist * f, V[sc].dist * .3, V[sc].dist * 2); kick(); };
     cv.addEventListener('pointerdown', e => { pt.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); active = true; }); cv.addEventListener('pointermove', e => { const p = pt.get(e.pointerId); if (!p) return; if (pt.size === 1) turn(e.clientX - p[0], e.clientY - p[1]); pt.set(e.pointerId, [e.clientX, e.clientY]); if (pt.size === 2) { const [a, b] = [...pt.values()], q = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(pinch / q); pinch = q; } });
     const up = e => { pt.delete(e.pointerId); pinch = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); stage.addEventListener('pointerleave', () => { active = false; });
     cv.addEventListener('wheel', e => { if (!active) return; e.preventDefault(); zoom(Math.exp(e.deltaY * .0011)); }, { passive: false }); cv.addEventListener('keydown', e => { const k = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, 12], ArrowDown: [0, -12] }[e.key]; if (k) { turn(...k); e.preventDefault(); } else if (e.key === '+' || e.key === '=') zoom(.9); else if (e.key === '-') zoom(1.1); });
-    $('#tCam').onclick = e => { cams = !cams; e.target.setAttribute('aria-pressed', cams); Object.assign(st, cams ? fit(sc) : { t: V[sc].t, dist: V[sc].dist }); kick(); }; $('#tReset').onclick = () => { st = { ...V[sc], ...(cams ? fit(sc) : {}) }; setX(.5); }; if (!stage.requestFullscreen) $('#tFull').remove(); else $('#tFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen(); bt.forEach(b => b.onclick = () => show(b.dataset.scene)); new ResizeObserver(kick).observe(stage);
+    $('#tReset').onclick = () => { st = { ...V[sc] }; setX(.5); }; if (!stage.requestFullscreen) $('#tFull').remove(); else $('#tFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen(); bt.forEach(b => b.onclick = () => show(b.dataset.scene)); new ResizeObserver(kick).observe(stage);
     let begun = false; new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { if (!begun) { begun = true; show('colosseum'); } kick(); } }, { rootMargin: '300px' }).observe(stage); window.__view = { set: (s, o) => show(s).then(() => { auto = false; Object.assign(st, o || {}); kick(); }), setX };
   })();
 
