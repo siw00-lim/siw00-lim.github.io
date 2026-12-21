@@ -31,6 +31,7 @@ My research interests include:
 
 # 🔥 News
 
+- *2026.12*: 🎉 One paper accepted to **ICLR 2027**
 - *2026.09*: 🎉 One paper accepted to **NeurIPS 2026**
 - *2026.06*: 🎉 Two papers accepted to **ECCV 2026**
 - *2026.05*: 🎉 One paper accepted to **ICML 2026**
@@ -39,6 +40,21 @@ My research interests include:
 
 
 # 📝 Publications 
+
+## 2027
+
+<div class='paper-box'><div class='paper-box-image'><div><div class="badge">ICLR 2027</div><img src='images/quadvggt_teaser.jpg' alt="QuadVGGT" width="100%"></div></div>
+<div class='paper-box-text' markdown="1">
+
+[[C5] QuadVGGT: Quotient Attention for Accelerating Dense-Token Inference in Visual Geometry Grounded Transformers](https://siw00-lim.github.io/QuadVGGT/)
+
+**Siwoo Lim**, Gwanhyeong Koo, Ji Woo Hong, Kyuwon Kim, Chang D. Yoo
+
+<span style="color:#dc2626"><strong>ICLR</strong></span> 2027
+
+[[Project page]](https://siw00-lim.github.io/QuadVGGT/)
+</div>
+</div>
 
 ## 2026
 
