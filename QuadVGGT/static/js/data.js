@@ -7,7 +7,7 @@ const QD = (() => {
   const bytes = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
   async function bin(name, progress = () => {}) {
     if (local) { const a = bytes(await b64(name)); progress(1); return a.buffer; }
-    const r = await fetch('static/data/' + name + '?v=8'); if (!r.ok) throw new Error(name);
+    const r = await fetch('static/data/' + name + '?v=9'); if (!r.ok) throw new Error(name);
     const total = +r.headers.get('content-length') || 2.6e6, rd = r.body.getReader(), parts = []; let k = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); k += value.length; progress(Math.min(1, k / total)); }
     const out = new Uint8Array(k); let p = 0; for (const c of parts) { out.set(c, p); p += c.length; } return out.buffer;

@@ -116,7 +116,6 @@
     <!-- scenes:start -->
     <div class="stabs" role="tablist" aria-label="Scenes">
       <button role="tab" id="tab-video" aria-controls="pan-video" aria-selected="true" tabindex="0">Drone videos</button>
-      <button role="tab" id="tab-kitti" aria-controls="pan-kitti" aria-selected="false" tabindex="-1">KITTI <small>11</small></button>
       <button role="tab" id="tab-7s" aria-controls="pan-7s" aria-selected="false" tabindex="-1">7-Scenes <small>7</small></button>
       <button role="tab" id="tab-scannet" aria-controls="pan-scannet" aria-selected="false" tabindex="-1">ScanNet <small>10</small></button>
       <button role="tab" id="tab-nrgbd" aria-controls="pan-nrgbd" aria-selected="false" tabindex="-1">N-RGBD <small>9</small></button>
@@ -125,20 +124,6 @@
       <button data-scene="colosseum" aria-pressed="true"><img src="static/img/thumb_colosseum.jpg" alt=""><span><b>Colosseum</b>drone video</span></button>
       <button data-scene="island" aria-pressed="false"><img src="static/img/thumb_island.jpg" alt=""><span><b>Island</b>1,000 images</span><em>670.4 s → 48.3 s</em></button>
       <button data-scene="yosemite" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>Yosemite</b>500 images</span><em>31.4 s</em></button>
-    </div>
-    <div class="scenes bench" id="pan-kitti" role="tabpanel" aria-labelledby="tab-kitti" hidden>
-      <p class="sub">KITTI odometry drives 00 to 10: the first 1,000 images of each (drive 03: 801, drive 04: 271). Together: VGGT 1,136.5 s, QuadVGGT 207.2 s (5.5×).</p>
-      <button data-scene="kitti00" aria-pressed="false"><img src="static/img/thumb_kitti00.jpg" alt="" loading="lazy"><span><b>Drive 00</b>1,000 images</span><em>116.7 s → 21.0 s</em></button>
-      <button data-scene="kitti01" aria-pressed="false"><img src="static/img/thumb_kitti01.jpg" alt="" loading="lazy"><span><b>Drive 01</b>1,000 images</span><em>116.4 s → 15.6 s</em></button>
-      <button data-scene="kitti02" aria-pressed="false"><img src="static/img/thumb_kitti02.jpg" alt="" loading="lazy"><span><b>Drive 02</b>1,000 images</span><em>114.3 s → 20.8 s</em></button>
-      <button data-scene="kitti03" aria-pressed="false"><img src="static/img/thumb_kitti03.jpg" alt="" loading="lazy"><span><b>Drive 03</b>801 images</span><em>76.0 s → 15.6 s</em></button>
-      <button data-scene="kitti04" aria-pressed="false"><img src="static/img/thumb_kitti04.jpg" alt="" loading="lazy"><span><b>Drive 04</b>271 images</span><em>10.8 s → 4.3 s</em></button>
-      <button data-scene="kitti05" aria-pressed="false"><img src="static/img/thumb_kitti05.jpg" alt="" loading="lazy"><span><b>Drive 05</b>1,000 images</span><em>119.3 s → 20.1 s</em></button>
-      <button data-scene="kitti06" aria-pressed="false"><img src="static/img/thumb_kitti06.jpg" alt="" loading="lazy"><span><b>Drive 06</b>1,000 images</span><em>117.7 s → 21.5 s</em></button>
-      <button data-scene="kitti07" aria-pressed="false"><img src="static/img/thumb_kitti07.jpg" alt="" loading="lazy"><span><b>Drive 07</b>1,000 images</span><em>116.5 s → 21.9 s</em></button>
-      <button data-scene="kitti08" aria-pressed="false"><img src="static/img/thumb_kitti08.jpg" alt="" loading="lazy"><span><b>Drive 08</b>1,000 images</span><em>114.0 s → 21.8 s</em></button>
-      <button data-scene="kitti09" aria-pressed="false"><img src="static/img/thumb_kitti09.jpg" alt="" loading="lazy"><span><b>Drive 09</b>1,000 images</span><em>117.8 s → 21.6 s</em></button>
-      <button data-scene="kitti10" aria-pressed="false"><img src="static/img/thumb_kitti10.jpg" alt="" loading="lazy"><span><b>Drive 10</b>1,000 images</span><em>117.0 s → 23.0 s</em></button>
     </div>
     <div class="scenes bench" id="pan-7s" role="tabpanel" aria-labelledby="tab-7s" hidden>
       <p class="sub">Sequence 1 of each scene, 1,000 images (stairs: sequence 2, 500). Together: VGGT 4,625.4 s, QuadVGGT 327.2 s (14.1×).</p>
@@ -191,7 +176,7 @@
   <p>QuadVGGT builds on the released code and weights of <a href="https://github.com/facebookresearch/vggt">VGGT</a>. We also thank the authors of FlashVGGT, Depth Anything 3, π³ and VGGT-Ω for sharing their models.</p>
 </section>
 </main>
-<script src="static/js/data.js?v=8"></script>
+<script src="static/js/data.js?v=9"></script>
 <script src="static/js/points.js?v=5"></script>
 <script src="static/js/main.js?v=11"></script>
 </body>
