@@ -25,7 +25,7 @@
 </header>
 
 <main>
-<section class="wrap film"><video controls playsinline preload="metadata" poster="static/img/film_poster.jpg?v=4" src="static/video/quadvggt_film.mp4?v=5"></video></section>
+<section class="wrap film"><video controls playsinline preload="metadata" poster="static/img/film_poster.jpg?v=4" src="static/video/quadvggt_film.mp4?v=6"></video></section>
 
 <section class="text" id="abstract">
   <h2>Abstract</h2>
@@ -68,11 +68,11 @@
     <p class="after">Delta-Walking expects frames in order, such as a video. When the order is unknown, the Delta-cover variant compares each frame with every anchor instead. On 500 shuffled 7-Scenes images it still runs 8.9× faster than VGGT.</p></div>
 
   <div class="block"><h3>Patches that attend alike share one result</h3>
-    <p>VGGT compares every patch with every patch. With 1,000 images that is hundreds of billions of pairs in each of its 24 global layers. Follow a single patch, the very top of the mountain in one photo of Dokdo. In every other photo its attention peaks on that same mountain top, and a patch from another photo looks at those same places. So the attention is computed once, and the other patch copies the result.</p>
-    <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="idea" aria-label="Photos of Dokdo stand at their cameras. A patch on the mountain top sends light to the same top in the other photos, and the rays meet in one 3D point. A patch from another photo lands on the same places. Their attention is 95 percent the same, unrelated patches share 44 percent"></video></div>
-    <p class="cap">Real attention of VGGT in global layer 13 of 24, on the Dokdo drone video.</p>
+    <p>VGGT compares every patch with every patch. With 1,000 images that is hundreds of billions of pairs in each of its 24 global layers. Follow a single patch, the very top of the mountain in one photo of the island. In every other photo its attention peaks on that same mountain top, and a patch from another photo looks at those same places. So the attention is computed once, and the other patch copies the result.</p>
+    <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="idea" aria-label="Photos of the island stand at their cameras. A patch on the mountain top sends light to the same top in the other photos, and the rays meet in one 3D point. A patch from another photo lands on the same places. Their attention is 95 percent the same, unrelated patches share 44 percent"></video></div>
+    <p class="cap">Real attention of VGGT in global layer 13 of 24, on a drone video of an island.</p>
     <p class="gap">Every patch looks for its representative in the two nearest anchor images. A patch without a close match computes its own attention, and no feature is averaged or replaced.</p>
-    <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="share" aria-label="Patches of Dokdo gather on the anchor photos while the attention matrix shrinks to 1.1 percent of its pairs. Attention runs on what is left and every patch gets its answer back"></video></div>
+    <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="share" aria-label="Patches of the island gather on the anchor photos while the attention matrix shrinks to 1.1 percent of its pairs. Attention runs on what is left and every patch gets its answer back"></video></div>
     <p class="cap">Real assignment of global layer 13. Violet patches share a result, amber patches compute their own, and the attention matrix ends at 1.1% of its pairs.</p>
     <p class="gap"><b class="kv">Keys and values</b> are grouped the same way by their response to 16 probe queries, and a log&nbsp;M term gives each representative the weight of its whole group. With fewer <b class="qq">queries</b> and fewer keys, the attention matrix shrinks on both sides.</p></div>
 
@@ -86,8 +86,8 @@
 <section class="wrap" id="depth">
   <h2>Every image keeps its own depth map</h2>
   <p class="lead">No token is merged away, so the prediction heads still see all of them.</p>
-  <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="island" aria-label="Depth maps cover the photos of Dokdo, then every pixel leaves its photo and the islands form in 3D. 1,000 images in 48.3 seconds instead of 670.4"></video></div>
-  <p class="cap">1,000 images of Dokdo: 48.3 s with QuadVGGT, 670.4 s with VGGT (paper, Figure 1). The animation is drawn from a shorter clip of the same video.</p>
+  <div class="dark"><video class="loop" muted loop playsinline preload="none" data-loop="island" aria-label="Depth maps cover the photos of the island, then every pixel leaves its photo and the islands form in 3D. 1,000 images in 48.3 seconds instead of 670.4"></video></div>
+  <p class="cap">1,000 images of an island: 48.3 s with QuadVGGT, 670.4 s with VGGT (paper, Figure 1). The animation is drawn from a shorter clip of the same video.</p>
   <div class="dark tri again"><video class="loop" muted loop playsinline preload="none" data-loop="depth" aria-label="Input video, VGGT depth and QuadVGGT depth side by side for the Colosseum drone video"></video><div class="labels" aria-hidden="true"><span>Input</span><span>VGGT</span><span class="o">QuadVGGT</span></div></div>
   <p class="cap">Colosseum drone video. The two depth predictions differ by 2.2% at the median pixel, after one global scale for the whole sequence.</p>
 </section>
@@ -116,7 +116,7 @@
     <div class="scenes" role="group" aria-label="Scene">
       <p class="sub">VGGT</p>
       <button data-scene="colosseum" aria-pressed="true"><img src="static/img/thumb_colosseum.jpg" alt=""><span><b>Colosseum</b>drone video</span></button>
-      <button data-scene="dokdo" aria-pressed="false"><img src="static/img/thumb_dokdo.jpg" alt=""><span><b>Dokdo</b>1,000 images</span><em>670.4 s → 48.3 s</em></button>
+      <button data-scene="island" aria-pressed="false"><img src="static/img/thumb_island.jpg" alt=""><span><b>Island</b>1,000 images</span><em>670.4 s → 48.3 s</em></button>
       <button data-scene="yosemite" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>Yosemite</b>500 images</span><em>31.4 s</em></button>
       <p class="sub">Other models on Yosemite</p>
       <button data-scene="da3" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>Depth Anything 3</b>500 images</span><em>26.4 s</em></button>
@@ -139,11 +139,11 @@
 
 <section class="text" id="thanks">
   <h2>Acknowledgements</h2>
-  <p>QuadVGGT builds on the released code and weights of <a href="https://github.com/facebookresearch/vggt">VGGT</a>. We also thank the authors of FlashVGGT, Depth Anything 3, π³ and VGGT-Ω for sharing their models. The layout of this page follows the <a href="https://ubc-vision.github.io/solv3r/">Solv3R project page</a>.</p>
+  <p>QuadVGGT builds on the released code and weights of <a href="https://github.com/facebookresearch/vggt">VGGT</a>. We also thank the authors of FlashVGGT, Depth Anything 3, π³ and VGGT-Ω for sharing their models.</p>
 </section>
 </main>
-<script src="static/js/data.js?v=6"></script>
+<script src="static/js/data.js?v=7"></script>
 <script src="static/js/points.js?v=5"></script>
-<script src="static/js/main.js?v=9"></script>
+<script src="static/js/main.js?v=10"></script>
 </body>
 </html>

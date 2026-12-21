@@ -33,7 +33,7 @@
   /* ---------- muted loops play only while visible ---------- */
   const vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; if (calm) v.controls = true; else v.play().catch(() => { v.controls = true; }); } else v.pause(); }), { rootMargin: '120px' });
   const AR = { race: ['1880 / 1000', '1200 / 1612'], races: ['1880 / 1000', '1200 / 884'], close: ['1880 / 930', '1200 / 1560'], idea: ['1920 / 1040', '1240 / 736'], share: ['1920 / 1050', '1240 / 890'], island: ['1920 / 1040', '1440 / 980'], kitti: ['1920 / 1010', '1200 / 1010'], hfo: ['1840 / 960', '1300 / 1220'], depth: ['1570 / 294', '518 / 894'], models: ['1760 / 700', '580 / 2100'] }, small = matchMedia('(max-width: 640px)');
-  $$('video.loop').forEach(v => { const n = v.dataset.loop, s = small.matches ? '_sm' : ''; v.style.setProperty('--ar', AR[n][s ? 1 : 0]); v.poster = `static/img/${n}${s}_poster.jpg?v=6`; v.dataset.src = `static/video/${n}${s}.mp4?v=6`; vio.observe(v); });
+  $$('video.loop').forEach(v => { const n = v.dataset.loop, s = small.matches ? '_sm' : ''; v.style.setProperty('--ar', AR[n][s ? 1 : 0]); v.poster = `static/img/${n}${s}_poster.jpg?v=7`; v.dataset.src = `static/video/${n}${s}.mp4?v=7`; vio.observe(v); });
 
   /* ---------- time / memory chart (paper Table 3) ---------- */
   const T3 = { time: { v: [9.43, 182.27, 678.27], q: [4.01, 21.93, 45.80], max: 700, ticks: [0, 200, 400, 600], unit: 's', dg: 1 }, mem: { v: [11.80, 39.20, 72.40], q: [11.69, 31.23, 55.90], max: 80, ticks: [0, 20, 40, 60, 80], unit: 'GB', dg: 1 } };
@@ -76,7 +76,7 @@
   /* ---------- wipe viewer ---------- */
   (async () => {
     const cv = $('#view'), stage = $('#stage'), msg = $('#vmsg'), wipe = $('#wipe'), bt = $$('[data-scene]'); let G, meta;
-    const V = { colosseum: { t: [0, .075, .70], dist: 1.0, el: .5, az: -.2, size: .0030, gain: 1.12 }, dokdo: { t: [.02, .08, .90], dist: 1.16, el: .36, az: -.35, size: .0037, gain: 1.08 }, yosemite: { up: [0, -.96, -.28], t: [.13, .14, .80], dist: 1.36, el: .42, az: .45, size: .0046, gain: 1.3 } };
+    const V = { colosseum: { t: [0, .075, .70], dist: 1.0, el: .5, az: -.2, size: .0030, gain: 1.12 }, island: { t: [.02, .08, .90], dist: 1.16, el: .36, az: -.35, size: .0037, gain: 1.08 }, yosemite: { up: [0, -.96, -.28], t: [.13, .14, .80], dist: 1.36, el: .42, az: .45, size: .0046, gain: 1.3 } };
     for (const k of ['da3', 'pi3', 'omega']) V[k] = { ...V.yosemite };
     Object.assign(V, { chess: { t: [.05, .17, 1.0], dist: 1.3, el: .5, az: 0, size: .0032, gain: 1.1 }, kitti: { t: [.44, -.02, .5], dist: 1.25, el: .95, az: .3, size: .0034, gain: 1.15 }, scannet: { t: [-.4, .17, .4], dist: 2.7, el: .95, az: 0, size: .0036, gain: 1.1 }, nrgbd: { t: [.16, .09, .75], dist: 1.85, el: .5, az: 0, size: .0034, gain: 1.1 } });   // 1,000-image benchmark runs (prep/bench1000.py)
     const NAMES = { da3: 'Depth Anything 3', pi3: 'π³', omega: 'VGGT-Ω' };
