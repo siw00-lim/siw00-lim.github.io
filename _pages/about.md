@@ -19,13 +19,14 @@ redirect_from:
 
 # 😃 About me
 
-I'm an Integrated Ph.D. student at [**Artificial Intelligence & Machine Learning (U-AIM) Lab.**](http://sanctusfactory.com/u-aim/) in KAIST, under the supervision of Prof. Chang D. Yoo. My research centers on **3D vision and 3D reconstruction** — recovering accurate, high-fidelity 3D representations of the world from images. I am broadly interested in **neural rendering, 3D generative modeling, and 3D editing**, bridging classical multi-view geometry with modern deep learning (including Gaussian Splatting and flow/diffusion-based 3D generation) for controllable, high-fidelity 3D content.
+I'm an Integrated Ph.D. student at [**Artificial Intelligence & Machine Learning (U-AIM) Lab.**](http://sanctusfactory.com/u-aim/) in KAIST, under the supervision of Prof. Chang D. Yoo. My research centers on **3D vision and 3D reconstruction** — recovering accurate, high-fidelity 3D representations of the world from images. I am broadly interested in **neural rendering, 3D generative modeling, and 3D editing**, bridging classical multi-view geometry with modern deep learning (including Gaussian Splatting and flow/diffusion-based 3D generation) for controllable, high-fidelity 3D content. I also work on **efficient AI**: making large pretrained models run faster and with less memory at inference time, without retraining, such as training-free acceleration of 3D foundation models for long image sequences.
 
 My research interests include:
 
 - 3D Vision & Reconstruction
 - Neural Rendering & Gaussian Splatting
 - 3D Generation & Editing
+- Efficient AI & Inference Acceleration
 
 
 
