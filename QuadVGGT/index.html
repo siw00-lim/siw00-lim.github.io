@@ -121,8 +121,13 @@
       <p class="sub">Other models on Yosemite</p>
       <button data-scene="da3" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>Depth Anything 3</b>500 images</span><em>26.4 s</em></button>
       <button data-scene="pi3" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>π³</b>500 images</span><em>33.8 s</em></button>
-      <button data-scene="omega" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>VGGT-Ω</b>500 images</span><em>28.3 s</em></button></div>
-    <p class="vnote">Image counts and times are from the paper (Figures 1 and 8); for Yosemite it gives the time with Quotient Attention. Each cloud shows 260,000 predicted points from a shorter run of the same video. The two outputs are aligned by one similarity transform, because each forward pass has its own scale. Δ* is 0.002, except 0.004 for Depth Anything 3 and 0.0035 for VGGT-Ω in these clouds.</p>
+      <button data-scene="omega" aria-pressed="false"><img src="static/img/thumb_yosemite.jpg" alt=""><span><b>VGGT-Ω</b>500 images</span><em>28.3 s</em></button>
+      <p class="sub">Benchmarks, 1,000 images</p>
+      <button data-scene="kitti" aria-pressed="false"><img src="static/img/thumb_kitti.jpg" alt=""><span><b>KITTI 05</b>1,000 images</span><em>119.3 s → 20.1 s</em></button>
+      <button data-scene="chess" aria-pressed="false"><img src="static/img/thumb_chess.jpg" alt=""><span><b>7-Scenes chess</b>1,000 images</span><em>745.3 s → 53.0 s</em></button>
+      <button data-scene="scannet" aria-pressed="false"><img src="static/img/thumb_scannet.jpg" alt=""><span><b>ScanNet scene0000</b>1,000 images</span><em>746.8 s → 51.0 s</em></button>
+      <button data-scene="nrgbd" aria-pressed="false"><img src="static/img/thumb_nrgbd.jpg" alt=""><span><b>N-RGBD kitchen</b>1,000 images</span><em>749.0 s → 46.4 s</em></button></div>
+    <p class="vnote">For the videos, image counts and times are from the paper (Figures 1 and 8); for Yosemite it gives the time with Quotient Attention. Each video cloud shows 260,000 predicted points from a shorter run of the same video. The four benchmark scenes are full 1,000-image runs on one A100, timed by us, with the same feature offloading for both models: KITTI drive 05, 7-Scenes chess, ScanNet scene0000_00 and Neural RGB-D complete_kitchen. The two outputs are aligned by one similarity transform, because each forward pass has its own scale. Δ* is 0.002, except 0.004 for Depth Anything 3 and 0.0035 for VGGT-Ω.</p>
   </div>
 </section>
 
@@ -137,8 +142,8 @@
   <p>QuadVGGT builds on the released code and weights of <a href="https://github.com/facebookresearch/vggt">VGGT</a>. We also thank the authors of FlashVGGT, Depth Anything 3, π³ and VGGT-Ω for sharing their models. The layout of this page follows the <a href="https://ubc-vision.github.io/solv3r/">Solv3R project page</a>.</p>
 </section>
 </main>
-<script src="static/js/data.js?v=5"></script>
+<script src="static/js/data.js?v=6"></script>
 <script src="static/js/points.js?v=5"></script>
-<script src="static/js/main.js?v=8"></script>
+<script src="static/js/main.js?v=9"></script>
 </body>
 </html>
