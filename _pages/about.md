@@ -112,7 +112,13 @@ Gwanhyeong Koo, Hyunsu Kim, Youngji Kim, Taejae Lee, **Siwoo Lim**, Sunjae Yoon,
 
 # 🧑‍🏫 Teaching Assistant
 
+- **[EE331] Introduction to Machine Learning**: 2026 Fall
 - **[EE531] Statistical Learning Theory**: 2026 Spring
+
+
+# 🔍 Reviewer
+
+- **Conference Reviewer**: ECCV 2026, ICLR 2027, CVPR 2027
 
 
 # 🎖 Honors and Awards
