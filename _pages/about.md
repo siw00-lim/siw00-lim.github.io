@@ -118,7 +118,7 @@ Gwanhyeong Koo, Hyunsu Kim, Youngji Kim, Taejae Lee, **Siwoo Lim**, Sunjae Yoon,
 
 # 🔍 Reviewer
 
-- **Conference Reviewer**: ECCV 2026, ICLR 2027, CVPR 2027
+- **Conference Reviewer**: ECCV 2026, ICLR 2027
 
 
 # 🎖 Honors and Awards
